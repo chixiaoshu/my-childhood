@@ -57,34 +57,72 @@ function maskReveal(ctx, lt, type, o = {}) {
   if (lt < 0) return;
   const info = MASK_INFO[type];
   const fadeOut = o.dur ? 1 - prog(lt, o.dur - 0.5, o.dur) : 1;
-  // 去饱和 + 压暗
+  // 去饱和 + 压暗（主角周围保留一圈聚光）
+  const fk = ease.out(prog(lt, 0, 0.6));
+  const grad = (rgb, aOut) => {
+    if (!o.focus) return `rgba(${rgb},${aOut})`;
+    const g = ctx.createRadialGradient(o.focus.x, o.focus.y, o.focus.r * 0.55, o.focus.x, o.focus.y, o.focus.r * 1.5);
+    g.addColorStop(0, `rgba(${rgb},0)`);
+    g.addColorStop(1, `rgba(${rgb},${aOut})`);
+    return g;
+  };
   ctx.save();
   ctx.globalCompositeOperation = 'saturation';
-  ctx.globalAlpha = 0.85 * ease.out(prog(lt, 0, 0.6));
-  ctx.fillStyle = '#808080';
+  ctx.fillStyle = grad('128,128,128', 0.9 * fk);
   ctx.fillRect(0, 0, W, H);
   ctx.restore();
-  D.fill(ctx, '#000', 0.35 * ease.out(prog(lt, 0, 0.6)));
+  ctx.save();
+  ctx.fillStyle = grad('0,0,0', 0.42 * fk);
+  ctx.fillRect(0, 0, W, H);
+  ctx.restore();
   // 字幕卡
   const a = ease.out(prog(lt, 0.6, 1.1)) * fadeOut;
   if (a <= 0) return;
-  const x = o.x || W - 330, y = o.y || H - 150;
+  const x = o.x || W - 330, y = o.y || H - 120;
   ctx.save();
   ctx.globalAlpha = a;
   ctx.translate(x, y);
-  ctx.rotate(-0.03);
-  ctx.fillStyle = 'rgba(16,14,20,0.82)';
-  ctx.beginPath(); ctx.roundRect(-20, -70, 330, 140, 14); ctx.fill();
+  ctx.rotate(-0.025);
+  ctx.fillStyle = 'rgba(16,14,20,0.85)';
+  ctx.beginPath(); ctx.roundRect(-24, -78, 320, 156, 14); ctx.fill();
   ctx.strokeStyle = info.color; ctx.lineWidth = 2; ctx.stroke();
-  drawMask(ctx, 40, 0, 4.2, type, lt);
-  D.text(ctx, `面具 No.${info.no}`, 105, -36, { size: 20, align: 'left', color: 'rgba(255,255,255,0.7)' });
+  drawMask(ctx, 42, 0, 4.4, type, lt);
+  D.text(ctx, `面具 No.${info.no}`, 112, -50, { size: 19, align: 'left', color: 'rgba(255,255,255,0.65)' });
   const s = ease.outBack(prog(lt, 0.8, 1.2));
   ctx.save();
-  ctx.translate(150, 10); ctx.scale(s, s);
-  D.text(ctx, `「${info.name}」`, 0, 0, { size: 50, color: info.color });
+  ctx.translate(112, -4); ctx.scale(s, s);
+  D.text(ctx, `「${info.name}」`, -12, 0, { size: 50, align: 'left', color: info.color });
   ctx.restore();
-  D.text(ctx, `戴给：${info.to}`, 210, 10, { size: 24, align: 'left', color: '#FFF8EC', n: (lt - 1.2) * 10 });
+  D.text(ctx, `戴给：${info.to}`, 112, 48, { size: 23, align: 'left', color: '#FFF8EC', n: (lt - 1.2) * 10 });
   ctx.restore();
+}
+
+// ---------- 镜头 ----------
+// keys: [[t, cx, cy, zoom], ...]，关键帧之间缓动；自动限制在画面范围内
+function camAt(t, keys) {
+  let k0 = keys[0], k1 = keys[keys.length - 1];
+  for (let i = 0; i < keys.length - 1; i++) {
+    if (t >= keys[i][0] && t <= keys[i + 1][0]) { k0 = keys[i]; k1 = keys[i + 1]; break; }
+  }
+  const f = k1[0] === k0[0] ? 1 : ease.inOut(clamp((t - k0[0]) / (k1[0] - k0[0])));
+  const z = lerp(k0[3], k1[3], f);
+  let cx = lerp(k0[1], k1[1], f), cy = lerp(k0[2], k1[2], f);
+  cx = clamp(cx, W / (2 * z), W - W / (2 * z));
+  cy = clamp(cy, H / (2 * z), H - H / (2 * z));
+  return makeCam(cx, cy, z);
+}
+function makeCam(cx, cy, zoom) {
+  return {
+    cx, cy, zoom,
+    apply(ctx) { ctx.translate(W / 2, H / 2); ctx.scale(zoom, zoom); ctx.translate(-cx, -cy); },
+    pt(x, y) { return { x: (x - cx) * zoom + W / 2, y: (y - cy) * zoom + H / 2 }; },
+  };
+}
+// 把世界坐标的锚点转换到屏幕坐标
+function screenAnchors(cam, anchors) {
+  const out = {};
+  for (const k in anchors) { const p = cam.pt(anchors[k].x, anchors[k].y); out[k] = { ...anchors[k], x: p.x, y: p.y }; }
+  return out;
 }
 
 // 面具落到脸上的动画参数（给 drawHero 的 st.mask）
@@ -226,4 +264,4 @@ function windowFrame(ctx, x, y, w, h, drawSky, o = {}) {
   if (o.sill !== false) ctx.fillRect(x - 22, y + h + 6, w + 44, 12);
 }
 
-module.exports = { L, chapterCard, maskReveal, maskDrop, spy, stamp, tag, fadeInOut, floorPlanks, wallClock, plant, windowFrame };
+module.exports = { camAt, makeCam, screenAnchors, L, chapterCard, maskReveal, maskDrop, spy, stamp, tag, fadeInOut, floorPlanks, wallClock, plant, windowFrame };

@@ -19,6 +19,7 @@ const SPECS = {
   clerk: { w: 12, h: 9, color: '#7DBA92', shade: '#66A27B', eyes: [3, 8], eyeRow: 3, armRow: 5, legs: [2, 4, 7, 9], acc: ['cap', 'tag'] },
   auntie: { w: 13, h: 10, color: '#B993D3', shade: '#A07DBA', eyes: [3, 9], eyeRow: 4, armRow: 6, legs: [2, 4, 8, 10], round: 1, acc: ['perm', 'pearls', 'cheeks'] },
   waiter: { w: 12, h: 10, color: '#EFE5D3', shade: '#D9CCB4', eyes: [3, 8], eyeRow: 3, armRow: 5, legs: [2, 4, 7, 9], acc: ['bowtie', 'hairline'] },
+  police: { w: 12, h: 10, color: '#3D6FB6', shade: '#2F5A96', eyes: [3, 8], eyeRow: 3, armRow: 5, legs: [2, 4, 7, 9], acc: ['policeCap'] },
   gray: { w: 12, h: 10, color: '#7E838C', shade: '#6A6E77', eyes: [3, 8], eyeRow: 3, armRow: 5, legs: [2, 4, 7, 9] },
   gray2: { w: 14, h: 11, color: '#6E727B', shade: '#5B5F68', eyes: [3, 10], eyeRow: 3, armRow: 6, legs: [2, 4, 9, 11], acc: ['tie'] },
 };
@@ -292,6 +293,13 @@ const ACC = {
       R(ctx, bx, by, u, 0.5, -1.4, sp.w - 1, 1.8, '#E5484D');
       R(ctx, bx, by, u, sp.w - 3, 0.1, 4.5, 0.6, '#C23A3F');
       R(ctx, bx, by, u, sp.w / 2 - 1, -1.1, 2, 0.9, '#FFFFFF');
+    },
+  },
+  policeCap: {
+    body: (ctx, bx, by, u, sp) => {
+      R(ctx, bx, by, u, 0.5, -1.8, sp.w - 1, 2.0, '#22355C');
+      R(ctx, bx, by, u, -0.5, 0.0, sp.w + 1, 0.7, '#1A2A4A');
+      R(ctx, bx, by, u, sp.w / 2 - 0.8, -1.4, 1.6, 1.2, '#F2C14E');
     },
   },
   tag: {
