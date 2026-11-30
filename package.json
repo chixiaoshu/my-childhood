@@ -10,7 +10,6 @@
     "audio": "node src/audio/index.js",
     "preview": "node src/preview.js"
   },
-  "license": "MIT",
   "dependencies": {
     "@napi-rs/canvas": "^1.2.1"
   }
