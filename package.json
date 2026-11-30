@@ -1,0 +1,17 @@
+{
+  "name": "my-childhood",
+  "version": "1.0.0",
+  "description": "《矛盾》—— 一部纯代码生成的短片（code2video）：致最诚实、最纯真、心地善良的 00 后",
+  "private": true,
+  "scripts": {
+    "render": "node src/render.js",
+    "render:4k": "node src/render.js --preset 4k60",
+    "render:clawd": "node src/render.js --hero clawd",
+    "audio": "node src/audio/index.js",
+    "preview": "node src/preview.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@napi-rs/canvas": "^1.2.1"
+  }
+}
