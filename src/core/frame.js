@@ -26,9 +26,10 @@ function renderFrame(ctx, T, devW, devH, o = {}) {
   vignette(ctx, scene.vignette === undefined ? 0.38 : scene.vignette);
   ctx.restore();
 
-  if (o.grain !== false) {
+  const grainAmt = process.env.GRAIN === undefined ? 0.035 : +process.env.GRAIN;
+  if (o.grain !== false && grainAmt > 0) {
     if (!grainTiles) grainTiles = makeGrainTiles(6, 256);
-    const idx = Math.floor(T * 24) % grainTiles.length;
+    const idx = Math.floor(T * 8) % grainTiles.length; // 颗粒每秒只变 8 次：保留胶片质感，又不让码率爆炸
     const tile = grainTiles[idx];
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -37,10 +38,11 @@ function renderFrame(ctx, T, devW, devH, o = {}) {
     ctx.scale(gs, gs);
     const pat = ctx.createPattern(tile, 'repeat');
     ctx.globalCompositeOperation = 'overlay';
-    ctx.globalAlpha = 0.07;
+    ctx.globalAlpha = grainAmt;
     ctx.fillStyle = pat;
-    const ox = Math.floor((Math.sin(T * 91.7) * 0.5 + 0.5) * 256);
-    const oy = Math.floor((Math.cos(T * 53.3) * 0.5 + 0.5) * 256);
+    const gT = Math.floor(T * 8) / 8;
+    const ox = Math.floor((Math.sin(gT * 91.7) * 0.5 + 0.5) * 256);
+    const oy = Math.floor((Math.cos(gT * 53.3) * 0.5 + 0.5) * 256);
     ctx.translate(-ox, -oy);
     ctx.fillRect(0, 0, devW / gs + 512, devH / gs + 512);
     ctx.restore();

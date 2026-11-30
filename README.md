@@ -33,6 +33,7 @@ npm run render -- --crf 14 --x264-preset slower   # 更高画质
 npm run render -- --from 60 --to 100       # 只渲染一段（调试）
 npm run render -- --reuse-audio            # 复用已生成的 out/audio.wav
 npm run render -- --keep-temp              # 保留分段文件
+npm run render -- --grain 0                # 关闭胶片颗粒（默认 0.035；颗粒越强文件越大）
 ```
 
 4K60 共约 2 万帧，单帧绘制约 0.1–0.3 秒，8 核机器大约 30–60 分钟。渲染是多进程并行的：每个进程渲染一段连续的帧，直接把原始像素管道输入 ffmpeg 编码，最后无损拼接并混入音轨。

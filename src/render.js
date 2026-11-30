@@ -33,6 +33,7 @@ if (get('--crf')) P.crf = +get('--crf');
 if (get('--x264-preset')) P.preset = get('--x264-preset');
 if (get('--hero')) process.env.HERO = get('--hero');
 if (get('--hero-dir')) process.env.HERO_DIR = get('--hero-dir');
+if (get('--grain')) process.env.GRAIN = get('--grain'); // 胶片颗粒强度，0 关闭（默认 0.035）
 
 const { TOTAL } = require('./timeline');
 const from = +get('--from', 0), to = Math.min(TOTAL, +get('--to', TOTAL));
