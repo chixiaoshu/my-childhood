@@ -41,11 +41,11 @@ function chapterCard(id, no, title, sub, theme) {
       const slide = (1 - ease.out(prog(t, 0.25, 0.9))) * 60;
       D.text(ctx, `第${'一二三四五'[no - 1]}面`, W * 0.5 - 120 + slide, H * 0.5 - 70, { size: 30, align: 'left', color: theme.accent, alpha: a });
       D.text(ctx, title, W * 0.5 - 124 + slide * 1.4, H * 0.5 + 6, { size: 92, align: 'left', color: '#FFF8EC', alpha: a });
-      D.text(ctx, sub, W * 0.5 - 120 + slide * 1.8, H * 0.5 + 84, { size: 26, align: 'left', color: 'rgba(255,248,236,0.65)', alpha: a * prog(t, 0.6, 1.2) });
+      D.text(ctx, sub, W * 0.5 - 120 + slide * 1.8, H * 0.5 + 96, { size: 26, align: 'left', color: 'rgba(255,248,236,0.65)', alpha: a * prog(t, 0.6, 1.2) });
       ctx.save();
       ctx.globalAlpha = a;
       ctx.fillStyle = theme.accent;
-      ctx.fillRect(W * 0.5 - 120, H * 0.5 + 48, 260 * ease.inOut(prog(t, 0.4, 1.2)), 3);
+      ctx.fillRect(W * 0.5 - 120, H * 0.5 + 62, 260 * ease.inOut(prog(t, 0.4, 1.2)), 3);
       ctx.restore();
     },
   };

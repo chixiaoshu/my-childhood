@@ -94,6 +94,13 @@ function drawCat(ctx, x, y, size, st = {}) {
   const earTw = Math.sin(t * 1.3 + 2) > 0.97 ? 3 : 0; // 偶尔抖耳朵
   const E = earSet[ear];
 
+  // 三角形统一顺时针绕行，避免与头部重叠处因 nonzero 规则被「抵消」出缝
+  const tri = (x1, y1, x2, y2, x3, y3) => {
+    const cr = (x2 - x1) * (y3 - y1) - (y2 - y1) * (x3 - x1);
+    ctx.moveTo(x1, y1);
+    if (cr < 0) { ctx.lineTo(x3, y3); ctx.lineTo(x2, y2); } else { ctx.lineTo(x2, y2); ctx.lineTo(x3, y3); }
+    ctx.closePath();
+  };
   const bodyPath = () => {
     ctx.beginPath();
     ctx.moveTo(-34, 0);
@@ -103,12 +110,12 @@ function drawCat(ctx, x, y, size, st = {}) {
     ctx.closePath();
     ctx.ellipse(hx, hy, 31, 25, 0, 0, Math.PI * 2);
     // 耳朵
-    ctx.moveTo(E[0][0], E[0][1] + headDY); ctx.lineTo(E[1][0], E[1][1] + headDY); ctx.lineTo(E[2][0] - earTw, E[2][1] + headDY - earTw); ctx.closePath();
-    ctx.moveTo(-E[0][0], E[0][1] + headDY); ctx.lineTo(-E[1][0], E[1][1] + headDY); ctx.lineTo(-E[2][0], E[2][1] + headDY); ctx.closePath();
+    tri(E[0][0], E[0][1] + headDY, E[1][0], E[1][1] + headDY, E[2][0] - earTw, E[2][1] + headDY - earTw);
+    tri(-E[0][0], E[0][1] + headDY, -E[1][0], E[1][1] + headDY, -E[2][0], E[2][1] + headDY);
     // 腮毛
     for (const s of [-1, 1]) {
-      ctx.moveTo(s * 26, hy - 2); ctx.lineTo(s * 37, hy + 6); ctx.lineTo(s * 27, hy + 9); ctx.closePath();
-      ctx.moveTo(s * 24, hy + 8); ctx.lineTo(s * 32, hy + 17); ctx.lineTo(s * 20, hy + 16); ctx.closePath();
+      tri(s * 26, hy - 2, s * 37, hy + 6, s * 27, hy + 9);
+      tri(s * 24, hy + 8, s * 32, hy + 17, s * 20, hy + 16);
     }
     // 炸毛（生气）
     const puff = st.puff !== undefined ? st.puff : (emo === 'angry' || emo === 'shout' ? 1 : 0);
@@ -119,12 +126,12 @@ function drawCat(ctx, x, y, size, st = {}) {
         const r1 = 26, r2 = 26 + (6 + hash(i) * 6) * puff;
         const cx = hx + Math.cos(a) * 31, cy = hy + Math.sin(a) * 25;
         const nx = Math.cos(a), ny = Math.sin(a);
-        ctx.moveTo(cx - ny * 4, cy + nx * 4); ctx.lineTo(cx + nx * (r2 - r1), cy + ny * (r2 - r1)); ctx.lineTo(cx + ny * 4, cy - nx * 4); ctx.closePath();
+        tri(cx - ny * 4, cy + nx * 4, cx + nx * (r2 - r1), cy + ny * (r2 - r1), cx + ny * 4, cy - nx * 4);
       }
       for (let i = 0; i < 10; i++) {
         const s = i < 5 ? -1 : 1, j = i % 5;
         const py = -48 + j * 9, px = s * (22 + j * 4.2);
-        ctx.moveTo(px, py - 4); ctx.lineTo(px + s * (7 + hash(i + 9) * 5) * puff, py + 1); ctx.lineTo(px, py + 5); ctx.closePath();
+        tri(px, py - 4, px + s * (7 + hash(i + 9) * 5) * puff, py + 1, px, py + 5);
       }
     }
     // 脚爪（放下时）
